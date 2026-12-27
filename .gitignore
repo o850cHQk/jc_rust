@@ -1,0 +1,11 @@
+/target/
+/dump/
+*.bmp
+
+# Sierra's original data files: copyrighted, not redistributed.
+# Put them in resources/ (see README).
+/resources/RESOURCE.MAP
+/resources/RESOURCE.MAP.*
+/resources/RESOURCE.MAP.*.gz
+/resources/RESOURCE.001
+/resources/*.wav
