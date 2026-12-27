@@ -102,9 +102,11 @@ side only (a fixed RNG seed, and a per-frame hash of the presented image):
   set.
 * Rendering was compared frame by frame: with a matched seed, both engines hash
   the visible 640x480 image of every presented frame and the sequences must be
-  identical. All 228 frames of `ttm WOULDBE.TTM` and the full `story` run
-  (intro, island placement, walks, scene scheduling, fades) match pixel for
-  pixel, under both the `dummy` and the `offscreen` SDL video drivers.
+  identical. All 228 frames of `ttm WOULDBE.TTM` match pixel for pixel, as does
+  a 401-frame `story` run — intro, island placement, walks, scene scheduling
+  and the fade-out wipes — under both the `dummy` and the `offscreen` SDL video
+  drivers. `tools/compare.sh` runs the same comparison over every TTM and ADS
+  in the data set.
 
 Run the comparison yourself with `tools/compare.sh` (see its header for the
 environment variables); `JC_FRAME_HASH=1` makes the engine print

@@ -588,10 +588,14 @@ impl Gfx {
         let delay = self.update_delay;
         events::wait_for_delay(self, delay);
 
+        self.hash_frame();
+        self.present();
+    }
+
+    /// Hashes the current frame (verification harness, `JC_FRAME_HASH`).
+    fn hash_frame(&mut self) {
         let Gfx { hasher, output, .. } = self;
         hasher.hash(output.pixels.iter().copied());
-
-        self.present();
     }
 
     /// Copies the composed image into the SDL window surface, scaling it when
@@ -683,6 +687,7 @@ impl Gfx {
                     self.output.blit(&tmp, 0, 0, Some(MAGIC));
                     events::wait_for_delay(self, 1);
                     self.present();
+                    self.hash_frame();
                 }
             }
             // Rectangle growing from the centre.
@@ -698,6 +703,7 @@ impl Gfx {
                     );
                     events::wait_for_delay(self, 1);
                     self.present();
+                    self.hash_frame();
                 }
             }
             // Right to left.
@@ -707,6 +713,7 @@ impl Gfx {
                     self.output.draw_rect(&pal, i, 0, 40, SCREEN_H as u16, 5);
                     events::wait_for_delay(self, 1);
                     self.present();
+                    self.hash_frame();
                     i -= 40;
                 }
             }
@@ -717,6 +724,7 @@ impl Gfx {
                     self.output.draw_rect(&pal, i, 0, 40, SCREEN_H as u16, 5);
                     events::wait_for_delay(self, 1);
                     self.present();
+                    self.hash_frame();
                     i += 40;
                 }
             }
@@ -735,6 +743,7 @@ impl Gfx {
                     );
                     events::wait_for_delay(self, 1);
                     self.present();
+                    self.hash_frame();
                     i += 20;
                 }
             }
