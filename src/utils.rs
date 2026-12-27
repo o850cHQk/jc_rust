@@ -171,7 +171,9 @@ impl Rng {
                     .unwrap_or(0x2545_f491_4f6c_dd1d);
                 nanos ^ 0x9e37_79b9_7f4a_7c15
             });
-        Rng(seed | 1)
+        // An all-zero state would stay zero forever; otherwise the seed is
+        // used as-is so that `JC_DET_SEED` reproduces a reference sequence.
+        Rng(if seed == 0 { 1 } else { seed })
     }
 
     /// Non-negative random number, like C's `rand()`.

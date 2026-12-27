@@ -78,18 +78,19 @@ pub fn init(gfx: &mut Gfx, rt: &mut AdsRuntime, resources: &Resources) {
         load_bmp(&pal, &mut rt.slots[slot_no], 0, bmp);
     }
 
-    // Clouds
-    let wind_direction = rt.rng.below(2) == 1;
+    // Clouds.  The original tests these `rand() % n` results for non-zero, so
+    // the exact chain (and thus the number of random draws) has to match.
+    let wind_direction = rt.rng.below(2) != 0;
 
-    let num_clouds = if rt.rng.below(2) == 1 {
+    let num_clouds = if rt.rng.below(2) != 0 {
         1
-    } else if rt.rng.below(2) == 1 {
+    } else if rt.rng.below(2) != 0 {
         0
-    } else if rt.rng.below(4) == 1 {
+    } else if rt.rng.below(4) != 0 {
         2
-    } else if rt.rng.below(4) == 1 {
+    } else if rt.rng.below(4) != 0 {
         3
-    } else if rt.rng.below(4) == 1 {
+    } else if rt.rng.below(4) != 0 {
         4
     } else {
         5

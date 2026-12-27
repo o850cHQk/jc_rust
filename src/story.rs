@@ -174,12 +174,14 @@ pub fn play_story(
                 wanted_flags |= VARPOS_OK;
             }
 
-            let iterations = 6 + rt.rng.below(14);
+            // Note: the original evaluates `6 + (rand() % 14)` on *every* loop
+            // check, so each iteration consumes a random number and the loop
+            // length is re-rolled as it goes.  Reproduced deliberately.
+            let mut iteration = 0;
 
-            for _ in 0..iterations {
+            while iteration < 6 + rt.rng.below(14) {
                 let scene_index = pick_scene(rt, wanted_flags, unwanted_flags, rt.story_current_day);
                 let scene = SCENES[scene_index];
-
                 if prev_spot != -1 {
                     ads::ads_play_walk(gfx, rt, resources, prev_spot, prev_hdg, scene.spot_start, scene.hdg_start);
                 }
@@ -197,6 +199,7 @@ pub fn play_story(
                 unwanted_flags |= FIRST;
                 prev_spot = scene.spot_end;
                 prev_hdg = scene.hdg_end;
+                iteration += 1;
             }
         }
 

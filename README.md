@@ -93,18 +93,23 @@ Two deliberate differences:
 
 ### How it was verified
 
-Against a build of the original C engine, using two temporary harnesses on the
-reference side only:
+Against a build of the original C engine, using two harnesses on the reference
+side only (a fixed RNG seed, and a per-frame hash of the presented image):
 
 * `jc_reborn dump` output is **byte-identical** for every resource: 2,392 BMP
   images, 10 screens, 10 ADS and 41 TTM disassemblies. That covers map
   parsing, RLE and LZW decompression and tag bookmarking for the whole data
   set.
-* Frame-by-frame rendering was compared by hashing the visible 640x480 image
-  of every presented frame in both engines (with a fixed RNG seed). See
-  `tools/compare.sh`; `JC_FRAME_HASH=1` makes the Rust engine print
-  `FRAME <n> <hash>` lines, and a matched seed (`JC_DET_SEED`) makes the
-  random scene selection identical on both sides.
+* Rendering was compared frame by frame: with a matched seed, both engines hash
+  the visible 640x480 image of every presented frame and the sequences must be
+  identical. All 228 frames of `ttm WOULDBE.TTM` and the full `story` run
+  (intro, island placement, walks, scene scheduling, fades) match pixel for
+  pixel, under both the `dummy` and the `offscreen` SDL video drivers.
+
+Run the comparison yourself with `tools/compare.sh` (see its header for the
+environment variables); `JC_FRAME_HASH=1` makes the engine print
+`FRAME <n> <hash>` lines, and `JC_DET_SEED` pins the random scene selection so
+two builds can be compared.
 
 ## Layout
 
