@@ -854,7 +854,7 @@ pub fn ads_init_island(gfx: &mut Gfx, rt: &mut AdsRuntime, resources: &Resources
 }
 
 /// `adsReleaseIsland()`
-pub fn ads_release_island(gfx: &mut Gfx, rt: &mut AdsRuntime) {
+pub fn ads_release_island(rt: &mut AdsRuntime) {
     rt.background_thread.is_running = 0;
     rt.background_thread.ttm_layer = None;
     let bg_slot = rt.background_thread.ttm_slot;
@@ -864,8 +864,6 @@ pub fn ads_release_island(gfx: &mut Gfx, rt: &mut AdsRuntime) {
         rt.holiday_thread.is_running = 0;
         rt.holiday_thread.ttm_layer = None;
     }
-
-    let _ = gfx;
 }
 
 /// `adsNoIsland()`

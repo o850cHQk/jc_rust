@@ -272,11 +272,6 @@ impl Default for FrameHasher {
 
 /// Writes a 24-bit BMP, used by the verification harness to compare rendered
 /// frames with the C reference implementation.
-#[allow(dead_code)]
-pub fn dump_bmp(path: &str, canvas: &crate::graphics::Canvas) {
-    write_bmp_24(path, canvas.w, canvas.h, &canvas.pixels);
-}
-
 fn write_bmp_24(path: &str, width: usize, height: usize, pixels: &[u32]) {
     use std::io::Write;
 

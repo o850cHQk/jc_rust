@@ -276,7 +276,7 @@ pub fn play_story(
         gfx.fade_out();
 
         if final_scene.flags & ISLAND != 0 {
-            ads::ads_release_island(gfx, rt);
+            ads::ads_release_island(rt);
         }
     }
 }

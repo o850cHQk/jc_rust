@@ -2,7 +2,6 @@
 name = "johnny-reborn"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.70"
 description = "An open-source engine for the classic Johnny Castaway screensaver by Sierra"
 license = "GPL-3.0-or-later"
 readme = "README.md"
