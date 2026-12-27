@@ -5,9 +5,7 @@
 //! the way `walk.c` does.
 
 use crate::calcpath::calc_path;
-use crate::data::walk_data::{
-    BOOKMARKS, BOOKMARKS_TURNS, END_HEADINGS, START_HEADINGS, WALK_DATA,
-};
+use crate::data::walk_data::{BOOKMARKS, BOOKMARKS_TURNS, END_HEADINGS, START_HEADINGS, WALK_DATA};
 use crate::ttm::{TtmSlot, TtmThread};
 use crate::utils::{debug_msg, Rng};
 
@@ -125,7 +123,8 @@ pub fn animate(
             // More than one step of the turn left: keep turning.
             if ((walk.next_hdg - walk.current_hdg) & 0x07) % 7 > 1 {
                 walk.current_hdg = (walk.current_hdg + walk.increment) & 7;
-                walk.data = (BOOKMARKS_TURNS[walk.current_spot as usize] + walk.current_hdg) as usize;
+                walk.data =
+                    (BOOKMARKS_TURNS[walk.current_spot as usize] + walk.current_hdg) as usize;
                 if walk.last_turn {
                     walk.data += 9;
                 }
@@ -150,7 +149,8 @@ pub fn animate(
 
             // Reached a spot: begin to turn.
             if WALK_DATA[walk.data][1] == 0 {
-                walk.current_hdg = END_HEADINGS[walk.current_spot as usize][walk.next_spot as usize];
+                walk.current_hdg =
+                    END_HEADINGS[walk.current_spot as usize][walk.next_spot as usize];
                 walk.current_spot = walk.next_spot;
 
                 if walk.current_spot != walk.final_spot {
@@ -164,7 +164,8 @@ pub fn animate(
 
                 walk.increment = turn_increment(walk.current_hdg, walk.next_hdg);
                 walk.current_hdg = (walk.current_hdg + walk.increment) & 7;
-                walk.data = (BOOKMARKS_TURNS[walk.current_spot as usize] + walk.current_hdg) as usize;
+                walk.data =
+                    (BOOKMARKS_TURNS[walk.current_spot as usize] + walk.current_hdg) as usize;
 
                 if walk.last_turn {
                     walk.data += 9; // hands in pockets

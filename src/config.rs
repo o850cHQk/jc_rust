@@ -26,12 +26,19 @@ pub fn file_write(config: &Config) {
     let contents = format!("currentDay={}\ndate={}\n", config.current_day, config.date);
 
     if let Err(error) = std::fs::write(&path, contents) {
-        crate::utils::debug_msg!("Warning: couldn't open {} for writing: {}", CFG_FILENAME, error);
+        crate::utils::debug_msg!(
+            "Warning: couldn't open {} for writing: {}",
+            CFG_FILENAME,
+            error
+        );
     }
 }
 
 pub fn file_read() -> Config {
-    let mut config = Config { current_day: 0, date: 0 };
+    let mut config = Config {
+        current_day: 0,
+        date: 0,
+    };
 
     if let Ok(contents) = std::fs::read_to_string(cfg_path_string()) {
         for line in contents.lines() {

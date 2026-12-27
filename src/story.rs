@@ -17,7 +17,12 @@ use crate::sound::Sound;
 use crate::utils::{day_of_year, debug_msg, hour, month_and_day};
 
 /// Picks a random scene matching the requested flags.
-fn pick_scene(rt: &mut AdsRuntime, wanted_flags: u16, unwanted_flags: u16, current_day: i32) -> usize {
+fn pick_scene(
+    rt: &mut AdsRuntime,
+    wanted_flags: u16,
+    unwanted_flags: u16,
+    current_day: i32,
+) -> usize {
     let candidates: Vec<usize> = SCENES
         .iter()
         .enumerate()
@@ -65,7 +70,14 @@ fn update_current_day(rt: &mut AdsRuntime) {
 
 /// `adsPlay`, `adsPlayIntro` and friends are wrapped here so the story code
 /// reads like the original.
-fn play(gfx: &mut Gfx, rt: &mut AdsRuntime, resources: &crate::resource::Resources, sound: &mut Sound, name: &str, tag: u16) {
+fn play(
+    gfx: &mut Gfx,
+    rt: &mut AdsRuntime,
+    resources: &crate::resource::Resources,
+    sound: &mut Sound,
+    name: &str,
+    tag: u16,
+) {
     ads::ads_play(gfx, rt, resources, sound, name, tag);
 }
 
@@ -180,21 +192,41 @@ pub fn play_story(
             let mut iteration = 0;
 
             while iteration < 6 + rt.rng.below(14) {
-                let scene_index = pick_scene(rt, wanted_flags, unwanted_flags, rt.story_current_day);
+                let scene_index =
+                    pick_scene(rt, wanted_flags, unwanted_flags, rt.story_current_day);
                 let scene = SCENES[scene_index];
                 if prev_spot != -1 {
-                    ads::ads_play_walk(gfx, rt, resources, prev_spot, prev_hdg, scene.spot_start, scene.hdg_start);
+                    ads::ads_play_walk(
+                        gfx,
+                        rt,
+                        resources,
+                        prev_spot,
+                        prev_hdg,
+                        scene.spot_start,
+                        scene.hdg_start,
+                    );
                 }
 
                 rt.ttm_dx = rt.island.x_pos
-                    + if scene.flags & LEFT_ISLAND != 0 { 272 } else { 0 };
+                    + if scene.flags & LEFT_ISLAND != 0 {
+                        272
+                    } else {
+                        0
+                    };
                 rt.ttm_dy = rt.island.y_pos;
 
                 if scene.day_no != 0 {
                     sound.play(0);
                 }
 
-                play(gfx, rt, resources, sound, scene.ads_name, scene.ads_tag_no as u16);
+                play(
+                    gfx,
+                    rt,
+                    resources,
+                    sound,
+                    scene.ads_name,
+                    scene.ads_tag_no as u16,
+                );
 
                 unwanted_flags |= FIRST;
                 prev_spot = scene.spot_end;
@@ -217,7 +249,11 @@ pub fn play_story(
 
         if final_scene.flags & ISLAND != 0 {
             rt.ttm_dx = rt.island.x_pos
-                + if final_scene.flags & LEFT_ISLAND != 0 { 272 } else { 0 };
+                + if final_scene.flags & LEFT_ISLAND != 0 {
+                    272
+                } else {
+                    0
+                };
             rt.ttm_dy = rt.island.y_pos;
         } else {
             rt.ttm_dx = 0;
@@ -228,7 +264,14 @@ pub fn play_story(
             sound.play(0);
         }
 
-        play(gfx, rt, resources, sound, final_scene.ads_name, final_scene.ads_tag_no as u16);
+        play(
+            gfx,
+            rt,
+            resources,
+            sound,
+            final_scene.ads_name,
+            final_scene.ads_tag_no as u16,
+        );
 
         gfx.fade_out();
 

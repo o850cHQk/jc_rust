@@ -22,7 +22,16 @@ pub struct IslandState {
 
 impl IslandState {
     pub fn new() -> IslandState {
-        IslandState { low_tide: false, raft: 0, holiday: 0, night: false, x_pos: 0, y_pos: 0, counter1: 0, counter2: 0 }
+        IslandState {
+            low_tide: false,
+            raft: 0,
+            holiday: 0,
+            night: false,
+            x_pos: 0,
+            y_pos: 0,
+            counter1: 0,
+            counter2: 0,
+        }
     }
 }
 
@@ -104,9 +113,18 @@ pub fn init(gfx: &mut Gfx, rt: &mut AdsRuntime, resources: &Resources) {
         let cloud_no = rt.rng.below(3) as u16;
 
         let (cloud_x, cloud_y) = match cloud_no {
-            0 => (rt.rng.below(640 - 129) as i32, rt.rng.below(135 - 36) as i32),
-            1 => (rt.rng.below(640 - 192) as i32, rt.rng.below(135 - 57) as i32),
-            _ => (rt.rng.below(640 - 264) as i32, rt.rng.below(135 - 76) as i32),
+            0 => (
+                rt.rng.below(640 - 129) as i32,
+                rt.rng.below(135 - 36) as i32,
+            ),
+            1 => (
+                rt.rng.below(640 - 192) as i32,
+                rt.rng.below(135 - 57) as i32,
+            ),
+            _ => (
+                rt.rng.below(640 - 264) as i32,
+                rt.rng.below(135 - 76) as i32,
+            ),
         };
 
         if wind_direction {

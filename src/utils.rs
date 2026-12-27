@@ -7,7 +7,6 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-
 /// Set by `--debug`; mirrors the global `debugMode` of the original engine.
 static DEBUG_MODE: AtomicBool = AtomicBool::new(false);
 
@@ -252,7 +251,12 @@ impl FrameHasher {
 
         if let Some(dir) = &self.dump_dir {
             if self.frame_in_dump_range() {
-                write_bmp_24(&format!("{dir}/r{:04}.bmp", self.frame_no), 640, 480, &pixels);
+                write_bmp_24(
+                    &format!("{dir}/r{:04}.bmp", self.frame_no),
+                    640,
+                    480,
+                    &pixels,
+                );
             }
         }
 
@@ -265,8 +269,6 @@ impl Default for FrameHasher {
         Self::new()
     }
 }
-
-
 
 /// Writes a 24-bit BMP, used by the verification harness to compare rendered
 /// frames with the C reference implementation.

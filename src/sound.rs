@@ -63,7 +63,10 @@ impl Sound {
             disabled,
             subsystem: None,
             device: None,
-            playback: Arc::new(Mutex::new(Playback { data: Vec::new(), position: 0 })),
+            playback: Arc::new(Mutex::new(Playback {
+                data: Vec::new(),
+                position: 0,
+            })),
             samples: (0..NUM_OF_SOUNDS).map(|_| None).collect(),
             spec: (11025, 1),
         }

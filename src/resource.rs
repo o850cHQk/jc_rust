@@ -142,9 +142,7 @@ fn read_bytes(cur: &mut Cursor<'_>, len: usize) -> Vec<u8> {
 fn expect(cur: &mut Cursor<'_>, marker: &str, resource_kind: &str) {
     let found = read_bytes(cur, 4);
     if found != marker.as_bytes() {
-        fatal_error!(
-            "'{marker}' string not found while parsing {resource_kind} resource"
-        );
+        fatal_error!("'{marker}' string not found while parsing {resource_kind} resource");
     }
 }
 
@@ -171,9 +169,13 @@ fn parse_ads(cur: &mut Cursor<'_>, res_name: &str) -> AdsResource {
     let compression_method = cur.u8();
     let uncompressed_size = cur.u32();
     let payload = read_bytes(cur, compressed_size as usize);
-    let uncompressed_data =
-        uncompress(compression_method, &payload, compressed_size as usize, uncompressed_size as usize)
-            .unwrap_or_default();
+    let uncompressed_data = uncompress(
+        compression_method,
+        &payload,
+        compressed_size as usize,
+        uncompressed_size as usize,
+    )
+    .unwrap_or_default();
 
     expect(cur, "TAG:", "ADS");
     let tag_size = cur.u32();
@@ -217,9 +219,13 @@ fn parse_bmp(cur: &mut Cursor<'_>, res_name: &str) -> BmpResource {
     let compression_method = cur.u8();
     let uncompressed_size = cur.u32();
     let payload = read_bytes(cur, compressed_size as usize);
-    let uncompressed_data =
-        uncompress(compression_method, &payload, compressed_size as usize, uncompressed_size as usize)
-            .unwrap_or_default();
+    let uncompressed_data = uncompress(
+        compression_method,
+        &payload,
+        compressed_size as usize,
+        uncompressed_size as usize,
+    )
+    .unwrap_or_default();
 
     BmpResource {
         res_name: res_name.to_string(),
@@ -253,7 +259,12 @@ fn parse_pal(cur: &mut Cursor<'_>, res_name: &str) -> PalResource {
         color.b = cur.u8();
     }
 
-    PalResource { res_name: res_name.to_string(), size, unknown, colors }
+    PalResource {
+        res_name: res_name.to_string(),
+        size,
+        unknown,
+        colors,
+    }
 }
 
 fn parse_scr(cur: &mut Cursor<'_>, res_name: &str) -> ScrResource {
@@ -271,9 +282,13 @@ fn parse_scr(cur: &mut Cursor<'_>, res_name: &str) -> ScrResource {
     let compression_method = cur.u8();
     let uncompressed_size = cur.u32();
     let payload = read_bytes(cur, compressed_size as usize);
-    let uncompressed_data =
-        uncompress(compression_method, &payload, compressed_size as usize, uncompressed_size as usize)
-            .unwrap_or_default();
+    let uncompressed_data = uncompress(
+        compression_method,
+        &payload,
+        compressed_size as usize,
+        uncompressed_size as usize,
+    )
+    .unwrap_or_default();
 
     ScrResource {
         res_name: res_name.to_string(),
@@ -303,9 +318,13 @@ fn parse_ttm(cur: &mut Cursor<'_>, res_name: &str) -> TtmResource {
     let compression_method = cur.u8();
     let uncompressed_size = cur.u32();
     let payload = read_bytes(cur, compressed_size as usize);
-    let uncompressed_data =
-        uncompress(compression_method, &payload, compressed_size as usize, uncompressed_size as usize)
-            .unwrap_or_default();
+    let uncompressed_data = uncompress(
+        compression_method,
+        &payload,
+        compressed_size as usize,
+        uncompressed_size as usize,
+    )
+    .unwrap_or_default();
 
     expect(cur, "TTI:", "TTM");
     let tti_unknown = [cur.u8(), cur.u8(), cur.u8(), cur.u8()];
@@ -347,10 +366,19 @@ fn parse_map_file(data: &[u8]) -> MapFile {
     for _ in 0..num_entries {
         let length = cur.u32();
         let offset = cur.u32();
-        entries.push(MapFileEntry { length, offset, res_name: String::new(), res_size: 0 });
+        entries.push(MapFileEntry {
+            length,
+            offset,
+            res_name: String::new(),
+            res_size: 0,
+        });
     }
 
-    MapFile { unknown, res_file_name, entries }
+    MapFile {
+        unknown,
+        res_file_name,
+        entries,
+    }
 }
 
 impl Resources {
@@ -399,7 +427,11 @@ impl Resources {
             entry.res_size = cur.u32();
 
             let name = entry.res_name.clone();
-            let res_type = if name.len() >= 4 { &name[name.len() - 4..] } else { "" };
+            let res_type = if name.len() >= 4 {
+                &name[name.len() - 4..]
+            } else {
+                ""
+            };
 
             if crate::utils::debug_mode() {
                 print!(".");

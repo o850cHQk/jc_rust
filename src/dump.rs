@@ -40,7 +40,10 @@ fn create_dump_dirs() {
 }
 
 fn dump_bmp(bmp: &BmpResource, pal: &PalResource) {
-    println!("---- Dumping BMP : {} ({} images) ", bmp.res_name, bmp.num_images);
+    println!(
+        "---- Dumping BMP : {} ({} images) ",
+        bmp.res_name, bmp.num_images
+    );
 
     let mut data = 0usize;
     let pixels = &bmp.uncompressed_data;
@@ -55,9 +58,8 @@ fn dump_bmp(bmp: &BmpResource, pal: &PalResource) {
         }
 
         let filename = format!("{DUMP_DIR}/{DUMP_BMP_DIR}/{}.{image:03}.xpm", bmp.res_name);
-        let mut out = File::create(&filename).unwrap_or_else(|_| {
-            fatal_error!("couldn't create {}", filename)
-        });
+        let mut out = File::create(&filename)
+            .unwrap_or_else(|_| fatal_error!("couldn't create {}", filename));
 
         write!(out, "/* XPM */\n").unwrap();
         write!(out, "static char * scrantic[] = {{\n").unwrap();
@@ -102,7 +104,8 @@ fn dump_scr(scr: &ScrResource, pal: &PalResource) {
     }
 
     let filename = format!("{DUMP_DIR}/{DUMP_SCR_DIR}/{}.xpm", scr.res_name);
-    let mut out = File::create(&filename).unwrap_or_else(|_| fatal_error!("couldn't create {}", filename));
+    let mut out =
+        File::create(&filename).unwrap_or_else(|_| fatal_error!("couldn't create {}", filename));
 
     let width = scr.width as usize;
     let height = scr.height as usize;
@@ -146,7 +149,8 @@ fn dump_ads(ads: &AdsResource) {
     println!("---- Dumping ADS : {}  ", ads.res_name);
 
     let filename = format!("{DUMP_DIR}/{DUMP_ADS_DIR}/{}.txt", ads.res_name);
-    let mut out = File::create(&filename).unwrap_or_else(|_| fatal_error!("couldn't create {}", filename));
+    let mut out =
+        File::create(&filename).unwrap_or_else(|_| fatal_error!("couldn't create {}", filename));
 
     write!(out, "\n ======== Resources list ========\n\n").unwrap();
     for res in ads.res.iter() {
@@ -212,7 +216,8 @@ fn dump_ttm(ttm: &TtmResource) {
     println!("---- Dumping TTM : {}  ", ttm.res_name);
 
     let filename = format!("{DUMP_DIR}/{DUMP_TTM_DIR}/{}.txt", ttm.res_name);
-    let mut out = File::create(&filename).unwrap_or_else(|_| fatal_error!("couldn't create {}", filename));
+    let mut out =
+        File::create(&filename).unwrap_or_else(|_| fatal_error!("couldn't create {}", filename));
 
     write!(out, "\n ======== Tags list ========\n").unwrap();
     for tag in ttm.tags.iter() {
@@ -362,4 +367,3 @@ pub fn all(resources: &Resources) {
         dump_ttm(ttm);
     }
 }
-

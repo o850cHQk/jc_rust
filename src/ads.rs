@@ -208,7 +208,10 @@ fn ads_load(rt: &mut AdsRuntime, data: &[u8], num_tags: u16, tag: u16) -> u32 {
             0xfff0 => {}
 
             _ => {
-                rt.ads_tags.push(ScriptTag { id: opcode, offset: offset as u32 });
+                rt.ads_tags.push(ScriptTag {
+                    id: opcode,
+                    offset: offset as u32,
+                });
 
                 if opcode == tag {
                     tag_offset = offset as u32;
@@ -227,7 +230,10 @@ fn ads_load(rt: &mut AdsRuntime, data: &[u8], num_tags: u16, tag: u16) -> u32 {
     }
 
     if tag_offset == 0 {
-        debug_msg!("Warning : ADS tag #{} not found, starting from offset 0", tag);
+        debug_msg!(
+            "Warning : ADS tag #{} not found, starting from offset 0",
+            tag
+        );
     }
 
     tag_offset
@@ -248,7 +254,11 @@ fn ads_find_tag(rt: &AdsRuntime, wanted: u16) -> u32 {
 fn ads_add_scene(gfx: &mut Gfx, rt: &mut AdsRuntime, slot_no: u16, tag: u16, arg3: u16) {
     for thread in rt.threads.iter() {
         if thread.is_running == 1 && thread.scene_slot == slot_no && thread.scene_tag == tag {
-            debug_msg!("({},{}) thread is already running - didn't add extra one", slot_no, tag);
+            debug_msg!(
+                "({},{}) thread is already running - didn't add extra one",
+                slot_no,
+                tag
+            );
             return;
         }
     }
@@ -316,9 +326,9 @@ fn ads_stop_scene_by_ttm_tag(rt: &mut AdsRuntime, slot_no: u16, tag: u16) {
 
 /// `isSceneRunning()`
 fn is_scene_running(rt: &AdsRuntime, slot_no: u16, tag: u16) -> bool {
-    rt.threads
-        .iter()
-        .any(|thread| thread.is_running == 1 && thread.scene_slot == slot_no && thread.scene_tag == tag)
+    rt.threads.iter().any(|thread| {
+        thread.is_running == 1 && thread.scene_slot == slot_no && thread.scene_tag == tag
+    })
 }
 
 fn random_start(rt: &mut AdsRuntime) {
@@ -326,15 +336,33 @@ fn random_start(rt: &mut AdsRuntime) {
 }
 
 fn random_add_scene(rt: &mut AdsRuntime, slot: u16, tag: u16, num_plays: u16, weight: u16) {
-    rt.rand_ops.push(RandOp { kind: OP_ADD_SCENE, slot, tag, num_plays, weight });
+    rt.rand_ops.push(RandOp {
+        kind: OP_ADD_SCENE,
+        slot,
+        tag,
+        num_plays,
+        weight,
+    });
 }
 
 fn random_stop_scene(rt: &mut AdsRuntime, slot: u16, tag: u16, weight: u16) {
-    rt.rand_ops.push(RandOp { kind: OP_STOP_SCENE, slot, tag, num_plays: 0, weight });
+    rt.rand_ops.push(RandOp {
+        kind: OP_STOP_SCENE,
+        slot,
+        tag,
+        num_plays: 0,
+        weight,
+    });
 }
 
 fn random_nop(rt: &mut AdsRuntime, weight: u16) {
-    rt.rand_ops.push(RandOp { kind: OP_NOP, slot: 0, tag: 0, num_plays: 0, weight });
+    rt.rand_ops.push(RandOp {
+        kind: OP_NOP,
+        slot: 0,
+        tag: 0,
+        num_plays: 0,
+        weight,
+    });
 }
 
 /// `adsRandomPickOp()`: weighted pick inside a `RANDOM` block.
@@ -553,7 +581,6 @@ fn ads_play_chunk(
             _ => debug_msg!(":TAG {}\n", opcode),
         }
     }
-
 }
 
 /// `adsPlayTriggeredChunks()`
@@ -567,7 +594,9 @@ fn ads_play_triggered_chunks(
 ) {
     if !rt.chunks_local.is_empty() {
         for index in 0..rt.chunks_local.len() {
-            if rt.chunks_local[index].scene_slot == slot_no && rt.chunks_local[index].scene_tag == tag {
+            if rt.chunks_local[index].scene_slot == slot_no
+                && rt.chunks_local[index].scene_tag == tag
+            {
                 let offset = rt.chunks_local[index].offset;
                 ads_play_chunk(gfx, rt, resources, data, offset);
                 rt.chunks_local.remove(index);
@@ -595,7 +624,11 @@ pub fn ads_play(
 ) {
     let ads: &AdsResource = resources.find_ads(ads_name);
 
-    debug_msg!("\n\n========== Playing ADS: {}:{} ==========", ads.res_name, ads_tag);
+    debug_msg!(
+        "\n\n========== Playing ADS: {}:{} ==========",
+        ads.res_name,
+        ads_tag
+    );
 
     let data = ads.uncompressed_data.clone();
 
@@ -737,7 +770,12 @@ fn debug_threads(rt: &AdsRuntime) {
     for (index, thread) in rt.threads.iter().enumerate() {
         if thread.is_running != 0 {
             debug_msg!("  |");
-            debug_msg!("  | #{}: ({},{})", index, thread.scene_slot, thread.scene_tag);
+            debug_msg!(
+                "  | #{}: ({},{})",
+                index,
+                thread.scene_slot,
+                thread.scene_tag
+            );
             debug_msg!("  |   sceneTimer...... {}", thread.scene_timer);
             debug_msg!("  |   isRunning....... {}", thread.is_running);
             debug_msg!("  |   offset.......... {}", thread.ip);
@@ -767,7 +805,14 @@ pub fn ads_play_single_ttm(
 
     while (rt.threads[0].ip as usize) < rt.slots[0].data_size() {
         let origin = (rt.ttm_dx, rt.ttm_dy);
-        ttm_play(&mut rt.threads[0], &mut rt.slots[0], gfx, resources, sound, origin);
+        ttm_play(
+            &mut rt.threads[0],
+            &mut rt.slots[0],
+            gfx,
+            resources,
+            sound,
+            origin,
+        );
         rt.threads[0].is_running = 1;
 
         let layers = thread_layers(rt);
@@ -848,7 +893,14 @@ pub fn ads_play_walk(
     rt.threads[0].timer = 6;
     rt.threads[0].delay = 6;
 
-    walk::init(&mut rt.walk, &mut rt.rng, from_spot, from_hdg, to_spot, to_hdg);
+    walk::init(
+        &mut rt.walk,
+        &mut rt.rng,
+        from_spot,
+        from_hdg,
+        to_spot,
+        to_hdg,
+    );
 
     let bg_slot = rt.background_thread.ttm_slot;
     let island_pos = (rt.island.x_pos, rt.island.y_pos);
@@ -931,7 +983,13 @@ pub fn ads_play_bench(gfx: &mut Gfx, resources: &Resources) {
         let mut counter = 0u32;
         let mut x = 10;
 
-        while timer.as_ref().map(|timer| timer.ticks()).unwrap_or(0).wrapping_sub(start) <= 3000 {
+        while timer
+            .as_ref()
+            .map(|timer| timer.ticks())
+            .unwrap_or(0)
+            .wrapping_sub(start)
+            <= 3000
+        {
             for index in 0..num_layers {
                 let slot = &rt.slots[0];
                 bench::play(&mut rt.threads[index], slot, &mut x, index);

@@ -154,15 +154,16 @@ pub fn load_ttm(slot: &mut TtmSlot, ttm: &crate::resource::TtmResource) {
 
         if opcode == 0x1111 || opcode == 0x1101 {
             let arg = peek_u16(data, &mut offset);
-            slot.tags.push(ScriptTag { id: arg, offset: offset as u32 });
+            slot.tags.push(ScriptTag {
+                id: arg,
+                offset: offset as u32,
+            });
         } else {
             let num_args = (opcode & 0x000f) as usize;
 
             if num_args == 0x0f {
                 // A string argument: skip it.
-                while offset + 1 < data_size
-                    && !(data[offset] == 0 && data[offset + 1] == 0)
-                {
+                while offset + 1 < data_size && !(data[offset] == 0 && data[offset + 1] == 0) {
                     offset += 2;
                 }
                 offset += 2;
@@ -303,22 +304,49 @@ pub fn play(
             }
 
             0x4004 => {
-                debug_msg!("    SET_CLIP_ZONE {} {} {} {}", args[0], args[1], args[2], args[3]);
+                debug_msg!(
+                    "    SET_CLIP_ZONE {} {} {} {}",
+                    args[0],
+                    args[1],
+                    args[2],
+                    args[3]
+                );
                 if let Some(layer) = thread.ttm_layer.as_mut() {
-                    layer.set_clip(coord(args[0]), coord(args[1]), coord(args[2]), coord(args[3]));
+                    layer.set_clip(
+                        coord(args[0]),
+                        coord(args[1]),
+                        coord(args[2]),
+                        coord(args[3]),
+                    );
                 }
             }
 
             0x4204 => {
-                debug_msg!("    COPY_ZONE_TO_BG {} {} {} {}", args[0], args[1], args[2], args[3]);
+                debug_msg!(
+                    "    COPY_ZONE_TO_BG {} {} {} {}",
+                    args[0],
+                    args[1],
+                    args[2],
+                    args[3]
+                );
                 if let Some(layer) = thread.ttm_layer.as_ref() {
-                    let (x, y, w, h) =
-                        (args[0] as i32, args[1] as i32, args[2] as usize, args[3] as usize);
+                    let (x, y, w, h) = (
+                        args[0] as i32,
+                        args[1] as i32,
+                        args[2] as usize,
+                        args[3] as usize,
+                    );
                     gfx.copy_zone_to_bg(x, y, w, h, layer);
                 }
             }
 
-            0x4214 => debug_msg!("    SAVE_IMAGE1 {} {} {} {}", args[0], args[1], args[2], args[3]),
+            0x4214 => debug_msg!(
+                "    SAVE_IMAGE1 {} {} {} {}",
+                args[0],
+                args[1],
+                args[2],
+                args[3]
+            ),
 
             0xa002 => {
                 debug_msg!("    DRAW_PIXEL {} {}", args[0], args[1]);
@@ -327,16 +355,34 @@ pub fn play(
                 }
             }
 
-            0xa054 => debug_msg!("    SAVE_ZONE {} {} {} {}", args[0], args[1], args[2], args[3]),
+            0xa054 => debug_msg!(
+                "    SAVE_ZONE {} {} {} {}",
+                args[0],
+                args[1],
+                args[2],
+                args[3]
+            ),
 
             0xa064 => {
                 // Only used once, in GJGULIVR.TTM.
-                debug_msg!("    RESTORE_ZONE {} {} {} {}", args[0], args[1], args[2], args[3]);
+                debug_msg!(
+                    "    RESTORE_ZONE {} {} {} {}",
+                    args[0],
+                    args[1],
+                    args[2],
+                    args[3]
+                );
                 gfx.release_saved_layer();
             }
 
             0xa0a4 => {
-                debug_msg!("    DRAW_LINE {} {} {} {}", args[0], args[1], args[2], args[3]);
+                debug_msg!(
+                    "    DRAW_LINE {} {} {} {}",
+                    args[0],
+                    args[1],
+                    args[2],
+                    args[3]
+                );
                 let pal = gfx.pal.clone();
                 if let Some(layer) = thread.ttm_layer.as_mut() {
                     layer.draw_line(
@@ -351,7 +397,13 @@ pub fn play(
             }
 
             0xa104 => {
-                debug_msg!("    DRAW_RECT {} {} {} {}", args[0], args[1], args[2], args[3]);
+                debug_msg!(
+                    "    DRAW_RECT {} {} {} {}",
+                    args[0],
+                    args[1],
+                    args[2],
+                    args[3]
+                );
                 let pal = gfx.pal.clone();
                 if let Some(layer) = thread.ttm_layer.as_mut() {
                     layer.draw_rect(
@@ -366,7 +418,13 @@ pub fn play(
             }
 
             0xa404 => {
-                debug_msg!("    DRAW_CIRCLE {} {} {} {}", args[0], args[1], args[2], args[3]);
+                debug_msg!(
+                    "    DRAW_CIRCLE {} {} {} {}",
+                    args[0],
+                    args[1],
+                    args[2],
+                    args[3]
+                );
                 let pal = gfx.pal.clone();
                 if let Some(layer) = thread.ttm_layer.as_mut() {
                     layer.draw_circle(
@@ -382,14 +440,26 @@ pub fn play(
             }
 
             0xa504 => {
-                debug_msg!("    DRAW_SPRITE {} {} {} {}", args[0], args[1], args[2], args[3]);
+                debug_msg!(
+                    "    DRAW_SPRITE {} {} {} {}",
+                    args[0],
+                    args[1],
+                    args[2],
+                    args[3]
+                );
                 if let Some(layer) = thread.ttm_layer.as_mut() {
                     layer.draw_sprite(slot, coord(args[0]), coord(args[1]), args[2], args[3]);
                 }
             }
 
             0xa524 => {
-                debug_msg!("    DRAW_SPRITE_FLIP {} {} {} {}", args[0], args[1], args[2], args[3]);
+                debug_msg!(
+                    "    DRAW_SPRITE_FLIP {} {} {} {}",
+                    args[0],
+                    args[1],
+                    args[2],
+                    args[3]
+                );
                 if let Some(layer) = thread.ttm_layer.as_mut() {
                     layer.draw_sprite_flip(slot, coord(args[0]), coord(args[1]), args[2], args[3]);
                 }

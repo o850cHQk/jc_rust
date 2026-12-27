@@ -84,7 +84,9 @@ fn usage() -> ! {
     println!("         island                - display the island as background for ADS play");
     println!("         debug                 - print some debug info on stdout");
     println!("         hotkeys               - enable hot keys");
-    println!("         -d, --data-dir <dir>  - directory holding RESOURCE.MAP (default: ./resources)");
+    println!(
+        "         -d, --data-dir <dir>  - directory holding RESOURCE.MAP (default: ./resources)"
+    );
     println!();
     println!(" While-playing hot-keys (if enabled):");
     println!("         Esc        - Terminate immediately");

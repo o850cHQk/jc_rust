@@ -26,7 +26,12 @@ struct BitReader<'a> {
 
 impl<'a> BitReader<'a> {
     fn new(data: &'a [u8]) -> Self {
-        Self { data, pos: 0, current: 0, next_bit: 0 }
+        Self {
+            data,
+            pos: 0,
+            current: 0,
+            next_bit: 0,
+        }
     }
 
     fn remaining(&self) -> usize {

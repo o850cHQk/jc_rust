@@ -63,7 +63,14 @@ pub struct Canvas {
 
 impl Canvas {
     pub fn new(w: usize, h: usize) -> Canvas {
-        Canvas { w, h, pixels: vec![0; w * h], clip: None, dx: 0, dy: 0 }
+        Canvas {
+            w,
+            h,
+            pixels: vec![0; w * h],
+            clip: None,
+            dx: 0,
+            dy: 0,
+        }
     }
 
     pub fn new_transparent(w: usize, h: usize) -> Canvas {
@@ -268,10 +275,34 @@ impl Canvas {
         let mut d: i32 = 1 - r as i32;
 
         loop {
-            self.draw_horizontal_line(pal, xc as i32 - x as i32, xc as i32 + x as i32 + 1, yc as i32 + y as i32 + 1, bg);
-            self.draw_horizontal_line(pal, xc as i32 - x as i32, xc as i32 + x as i32 + 1, yc as i32 - y as i32, bg);
-            self.draw_horizontal_line(pal, xc as i32 - y as i32, xc as i32 + y as i32 + 1, yc as i32 + x as i32 + 1, bg);
-            self.draw_horizontal_line(pal, xc as i32 - y as i32, xc as i32 + y as i32 + 1, yc as i32 - x as i32, bg);
+            self.draw_horizontal_line(
+                pal,
+                xc as i32 - x as i32,
+                xc as i32 + x as i32 + 1,
+                yc as i32 + y as i32 + 1,
+                bg,
+            );
+            self.draw_horizontal_line(
+                pal,
+                xc as i32 - x as i32,
+                xc as i32 + x as i32 + 1,
+                yc as i32 - y as i32,
+                bg,
+            );
+            self.draw_horizontal_line(
+                pal,
+                xc as i32 - y as i32,
+                xc as i32 + y as i32 + 1,
+                yc as i32 + x as i32 + 1,
+                bg,
+            );
+            self.draw_horizontal_line(
+                pal,
+                xc as i32 - y as i32,
+                xc as i32 + y as i32 + 1,
+                yc as i32 - x as i32,
+                bg,
+            );
 
             if y - x <= 1 {
                 break;
@@ -365,7 +396,16 @@ impl Canvas {
         let y = (y + self.dy) as i16 as i32;
 
         for i in 0..sprite.w {
-            self.blit_rect(sprite, i as i32, 0, 1, sprite.h, x - i as i32, y, Some(MAGIC));
+            self.blit_rect(
+                sprite,
+                i as i32,
+                0,
+                1,
+                sprite.h,
+                x - i as i32,
+                y,
+                Some(MAGIC),
+            );
         }
     }
 
@@ -402,7 +442,11 @@ pub fn load_bmp(pal: &Palette, slot: &mut TtmSlot, bmp_slot: usize, bmp: &BmpRes
 
         for pixel in 0..(width * height) {
             let byte = data.get(in_offset + pixel / 2).copied().unwrap_or(0);
-            let index = if pixel % 2 == 0 { (byte & 0xf0) >> 4 } else { byte & 0x0f };
+            let index = if pixel % 2 == 0 {
+                (byte & 0xf0) >> 4
+            } else {
+                byte & 0x0f
+            };
             canvas.pixels[pixel] = pal.color(index);
         }
 
@@ -439,7 +483,9 @@ pub struct Gfx {
 impl Gfx {
     pub fn init(windowed: bool, pal: &PalResource) -> Gfx {
         let sdl = sdl2::init().unwrap_or_else(|e| fatal_error!("SDL init error: {e}"));
-        let video = sdl.video().unwrap_or_else(|e| fatal_error!("SDL video init error: {e}"));
+        let video = sdl
+            .video()
+            .unwrap_or_else(|e| fatal_error!("SDL video init error: {e}"));
 
         let title = "Johnny Reborn ...?";
         let mut window = video
@@ -486,7 +532,9 @@ impl Gfx {
             let _ = self.window.set_fullscreen(sdl2::video::FullscreenType::Off);
             self.sdl.mouse().show_cursor(true);
         } else {
-            let _ = self.window.set_fullscreen(sdl2::video::FullscreenType::Desktop);
+            let _ = self
+                .window
+                .set_fullscreen(sdl2::video::FullscreenType::Desktop);
             self.sdl.mouse().show_cursor(false);
         }
         self.redraw();
@@ -532,7 +580,11 @@ impl Gfx {
 
         for pixel in 0..pixels {
             let byte = data[pixel / 2];
-            let index = if pixel % 2 == 0 { (byte & 0xf0) >> 4 } else { byte & 0x0f };
+            let index = if pixel % 2 == 0 {
+                (byte & 0xf0) >> 4
+            } else {
+                byte & 0x0f
+            };
             canvas.pixels[pixel] = self.pal.color(index);
         }
 
@@ -602,7 +654,12 @@ impl Gfx {
     /// the drawable is not 640x480 (windowed mode on a HiDPI screen, or a
     /// fullscreen desktop).
     fn present(&mut self) {
-        let Gfx { window, output, events, .. } = self;
+        let Gfx {
+            window,
+            output,
+            events,
+            ..
+        } = self;
 
         let sink = match events.pump.as_ref() {
             Some(sink) => sink,
@@ -732,7 +789,8 @@ impl Gfx {
             4 => {
                 let mut i = 0;
                 while i < SCREEN_W as i32 / 2 {
-                    self.output.draw_rect(&pal, SCREEN_W as i32 / 2 + i, 0, 20, SCREEN_H as u16, 5);
+                    self.output
+                        .draw_rect(&pal, SCREEN_W as i32 / 2 + i, 0, 20, SCREEN_H as u16, 5);
                     self.output.draw_rect(
                         &pal,
                         SCREEN_W as i32 / 2 - 20 - i,
