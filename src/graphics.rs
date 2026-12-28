@@ -490,18 +490,39 @@ pub fn is_island_template(name: &str) -> bool {
 fn extend_to_screen(src: &Canvas) -> Canvas {
     /// Columns of a template that contain sky and sea only.
     const CLEAN_W: usize = 64;
-    /// Rows of sea repeated below the template.
-    const SEA_H: usize = 16;
 
     let mut out = Canvas::new(SCREEN_W, SCREEN_H);
+
+    // The colour the template's last row is mostly made of: the sea the band
+    // below continues in.
+    let last = &src.pixels[(src.h - 1) * src.w..src.h * src.w];
+    let mut seen: Vec<(u32, usize)> = Vec::new();
+    for &pixel in last {
+        match seen.iter_mut().find(|(colour, _)| *colour == pixel) {
+            Some((_, count)) => *count += 1,
+            None => seen.push((pixel, 1)),
+        }
+    }
+    let sea = seen
+        .into_iter()
+        .max_by_key(|&(_, count)| count)
+        .map(|(colour, _)| colour)
+        .unwrap_or(0);
+
     for y in 0..SCREEN_H {
-        let sy = if y < src.h {
-            y
+        if y < src.h {
+            // Across the template's own rows, only the clean left-hand columns
+            // are used, so a shifted template exposes sea, not island.
+            for x in 0..SCREEN_W {
+                out.pixels[y * SCREEN_W + x] = src.pixels[y * src.w + (x % CLEAN_W)];
+            }
         } else {
-            (src.h - SEA_H + (y - src.h) % SEA_H).min(src.h - 1)
-        };
-        for x in 0..SCREEN_W {
-            out.pixels[y * SCREEN_W + x] = src.pixels[sy * src.w + (x % CLEAN_W)];
+            // Below the template the sea is flat — its wave lines stop at the
+            // cut edge — so the band continues in that one colour, with no
+            // repetition and no join to see.
+            for x in 0..SCREEN_W {
+                out.pixels[y * SCREEN_W + x] = sea;
+            }
         }
     }
     out
