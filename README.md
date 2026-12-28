@@ -75,10 +75,14 @@ behaviour of the original.
 
 The port follows the C source module by module, including its quirks: the
 `+2` rounding of `COPY_ZONE_TO_BG`, the 16-bit wrap-around of sprite
-coordinates (`65534` means `-2`), the `(min+max)/2` guess for `TIMER`, the
-"purge" tag-rewind, the weighted random choice of scenes, and the story's
-one-day-per-calendar-day progression (kept in `~/.jc_reborn`, the same file
-and format as the original engine, so both engines share it).
+coordinates (`65534` means `-2`), the colour indices above the 16-colour
+palette that some scripts pass (`SET_COLORS 207 207` in `SASKDATE.TTM`, which
+the original resolves by reading past its palette table into zeroed memory and
+painting black), the `(min+max)/2` guess for `TIMER`, the "purge" tag-rewind,
+the scene loop that re-rolls `6 + rand() % 14` on every iteration, the weighted
+random choice of scenes, and the story's one-day-per-calendar-day progression
+(kept in `~/.jc_reborn`, the same file and format as the original engine, so
+both engines share it).
 
 Two deliberate differences:
 
