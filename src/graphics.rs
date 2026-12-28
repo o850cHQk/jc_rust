@@ -42,8 +42,18 @@ impl Palette {
         Palette { rgb }
     }
 
+    /// Colour of a script's palette index.
+    ///
+    /// TTM scripts may pass indices above 15 (e.g. `SET_COLORS 207 207` in
+    /// SASKDATE.TTM): the original indexes a 16-entry `uint8 [16][4]` table
+    /// with that byte, reading past the array into zeroed static memory, so
+    /// such colours come out black.  Reproduced here deliberately, instead of
+    /// wrapping the index, so the rendering matches.
     pub fn color(&self, index: u8) -> u32 {
-        self.rgb[(index & 0x0f) as usize]
+        match self.rgb.get(index as usize) {
+            Some(&color) => color,
+            None => 0,
+        }
     }
 }
 
