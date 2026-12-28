@@ -162,8 +162,12 @@ pub fn load_ttm(slot: &mut TtmSlot, ttm: &crate::resource::TtmResource) {
             let num_args = (opcode & 0x000f) as usize;
 
             if num_args == 0x0f {
-                // A string argument: skip it.
-                while offset + 1 < data_size && !(data[offset] == 0 && data[offset + 1] == 0) {
+                // A string argument: step over it two bytes at a time, while
+                // *both* bytes are non-zero — that is the loop condition the
+                // original uses here, and it stops one pair earlier than a
+                // "both are zero" test would.  Getting this wrong skips past
+                // the following `:TAG` and silently loses jump targets.
+                while offset + 1 < data_size && data[offset] != 0 && data[offset + 1] != 0 {
                     offset += 2;
                 }
                 offset += 2;
