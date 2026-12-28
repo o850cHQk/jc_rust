@@ -827,7 +827,7 @@ pub fn ads_play_single_ttm(
 /// `adsPlayIntro()`
 pub fn ads_play_intro(gfx: &mut Gfx, rt: &mut AdsRuntime, resources: &Resources) {
     let scr = resources.find_scr("INTRO.SCR");
-    gfx.load_screen(scr);
+    gfx.load_screen(scr, 0, 0);
     gfx.update_delay = 100;
     let layers = thread_layers(rt);
     gfx.update_display(&layers, None);

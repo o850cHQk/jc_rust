@@ -10,7 +10,7 @@ use crate::ttm::{TtmSlot, TtmThread};
 /// `benchInit()`
 pub fn init(gfx: &mut Gfx, resources: &Resources, slot: &mut TtmSlot) {
     let scr = resources.find_scr("OCEAN00.SCR");
-    gfx.load_screen(scr);
+    gfx.load_screen(scr, 0, 0);
 
     let bmp = resources.find_bmp("BOAT.BMP");
     let pal = gfx.pal.clone();

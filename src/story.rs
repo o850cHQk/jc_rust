@@ -143,6 +143,17 @@ fn calculate_island_from_scene(rt: &mut AdsRuntime, scene: &crate::data::story_d
     if scene.flags & HOLIDAY_NOK != 0 {
         rt.island.holiday = 0;
     }
+
+    // `JC_ISLAND_POS=x,y` pins the island for testing the scenes that use the
+    // random placement.
+    if let Ok(pos) = std::env::var("JC_ISLAND_POS") {
+        if let Some((x, y)) = pos.split_once(',') {
+            if let (Ok(x), Ok(y)) = (x.trim().parse(), y.trim().parse()) {
+                rt.island.x_pos = x;
+                rt.island.y_pos = y;
+            }
+        }
+    }
 }
 
 /// `storyPlay()`: the main screensaver loop.

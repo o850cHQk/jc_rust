@@ -48,11 +48,11 @@ pub fn init(gfx: &mut Gfx, rt: &mut AdsRuntime, resources: &Resources) {
 
     if rt.island.night {
         let scr = resources.find_scr("NIGHT.SCR");
-        gfx.load_screen(scr);
+        gfx.load_screen(scr, 0, 0);
     } else {
         let name = format!("OCEAN0{}.SCR", rt.rng.below(3));
         let scr = resources.find_scr(&name);
-        gfx.load_screen(scr);
+        gfx.load_screen(scr, 0, 0);
     }
 
     let (x_pos, y_pos) = (rt.island.x_pos, rt.island.y_pos);

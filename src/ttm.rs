@@ -494,7 +494,10 @@ pub fn play(
             0xf01f => {
                 debug_msg!("    LOAD_SCREEN {}", str_arg);
                 let scr = resources.find_scr(&str_arg);
-                gfx.load_screen(scr);
+                // The island templates are the island's local view: draw them
+                // at this thread's offset so the island baked into them lands
+                // where the sprites go.
+                gfx.load_screen(scr, origin.0, origin.1);
             }
 
             0xf02f => {

@@ -472,6 +472,41 @@ pub fn release_bmp(slot: &mut TtmSlot, bmp_slot: usize) {
 }
 
 /// Top-level rendering state: the window, the palette and the global layers.
+/// The two 640x350 screens that show the island itself.  Every other partial
+/// screen (the city room, the ending panel) is a black cut-out that must
+/// replace the backdrop as-is.
+pub fn is_island_template(name: &str) -> bool {
+    matches!(name, "ISLETEMP.SCR" | "ISLAND2.SCR")
+}
+
+/// Builds a full-screen sky-and-sea backdrop out of an island template, for
+/// scenes running without a composed island behind them.
+///
+/// The templates are flat near-shore art: the island sits right of centre and
+/// the left-hand columns are pure sky above the horizon and sea below it.  Those
+/// columns are tiled across the screen, and the sea's bottom rows are repeated
+/// below the template, so the backdrop continues the template's own art and
+/// never leaves an island ghost where a shifted template exposes it.
+fn extend_to_screen(src: &Canvas) -> Canvas {
+    /// Columns of a template that contain sky and sea only.
+    const CLEAN_W: usize = 64;
+    /// Rows of sea repeated below the template.
+    const SEA_H: usize = 16;
+
+    let mut out = Canvas::new(SCREEN_W, SCREEN_H);
+    for y in 0..SCREEN_H {
+        let sy = if y < src.h {
+            y
+        } else {
+            (src.h - SEA_H + (y - src.h) % SEA_H).min(src.h - 1)
+        };
+        for x in 0..SCREEN_W {
+            out.pixels[y * SCREEN_W + x] = src.pixels[sy * src.w + (x % CLEAN_W)];
+        }
+    }
+    out
+}
+
 pub struct Gfx {
     sdl: Sdl,
     window: Window,
@@ -488,6 +523,9 @@ pub struct Gfx {
     pub events: events::Events,
     hasher: FrameHasher,
     fade_type: u8,
+    /// `JC_RAW=1`: copy the reference engine's rendering exactly, including
+    /// the quirks that leave black bands and misaligned islands on screen.
+    pub raw_fidelity: bool,
 }
 
 impl Gfx {
@@ -523,6 +561,7 @@ impl Gfx {
             output: Canvas::new(SCREEN_W, SCREEN_H),
             events: events::Events::new(),
             hasher: FrameHasher::new(),
+            raw_fidelity: false,
             fade_type: 0,
         };
 
@@ -569,8 +608,16 @@ impl Gfx {
     }
 
     /// `grLoadScreen()`
-    pub fn load_screen(&mut self, scr: &ScrResource) {
-        self.release_background();
+    /// `grLoadScreen()`.
+    ///
+    /// A full 640x480 screen replaces the backdrop, as in the reference.  The
+    /// island templates are only 640x350: they are the island's *local* view,
+    /// so they are drawn at the scene's offset over the sea.  That keeps the
+    /// island baked into the template lined up with the sprites drawn on top of
+    /// it — and leaves sea, not a black band, below the template's last row.
+    /// `raw_fidelity` restores the reference behaviour (template pasted at the
+    /// origin with whatever was underneath left to show through).
+    pub fn load_screen(&mut self, scr: &ScrResource, dx: i32, dy: i32) {
         self.release_saved_layer();
 
         if scr.width as usize % 2 == 1 {
@@ -579,6 +626,11 @@ impl Gfx {
 
         if scr.width as usize > SCREEN_W || scr.height as usize > SCREEN_H {
             fatal_error!("grLoadScreen(): can't manage more than 640x480 resolutions");
+        }
+
+        let is_island_view = !self.raw_fidelity && is_island_template(&scr.res_name);
+        if !is_island_view {
+            self.release_background();
         }
 
         let width = scr.width as usize;
@@ -598,7 +650,20 @@ impl Gfx {
             canvas.pixels[pixel] = self.pal.color(index);
         }
 
-        self.background = Some(canvas);
+        if !is_island_view {
+            self.background = Some(canvas);
+            return;
+        }
+
+        // Without an island backdrop to sit on (single-scene runs), continue
+        // the template's own sky above and sea below so nothing is left black.
+        if self.background.is_none() {
+            self.background = Some(extend_to_screen(&canvas));
+        }
+
+        let mut backdrop = self.background.take().unwrap();
+        backdrop.blit(&canvas, dx, dy, None);
+        self.background = Some(backdrop);
     }
 
     /// `grInitEmptyBackground()`

@@ -36,7 +36,7 @@ run_case() {
     ( cd "$DATA" && SDL_VIDEODRIVER=dummy JC_FRAME_HASH=1 JC_DET_SEED="$SEED" \
         timeout "$TIMEOUT" "$C_BIN" window nosound "$@" ) 2>/dev/null | grep FRAME > "$WORK/c.txt"
     local c_status=${PIPESTATUS[0]}
-    ( cd "$DATA" && SDL_VIDEODRIVER=dummy JC_FRAME_HASH=1 JC_DET_SEED="$SEED" \
+    ( cd "$DATA" && SDL_VIDEODRIVER=dummy JC_FRAME_HASH=1 JC_DET_SEED="$SEED" JC_RAW=1 \
         timeout "$TIMEOUT" "$R_BIN" window nosound "$@" ) 2>/dev/null | grep FRAME > "$WORK/r.txt"
     local r_status=${PIPESTATUS[0]}
 

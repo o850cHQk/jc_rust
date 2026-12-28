@@ -95,6 +95,31 @@ Two deliberate differences:
   `sdl2-compat` (SDL3) deliver event types the SDL2 bindings cannot represent
   and would panic on.
 
+### Rendering fixes for the scene backdrops
+
+The reference engine has two backdrop bugs that are visible in play, and both
+come from the way the island screens are stored.  `ISLETEMP.SCR` and
+`ISLAND2.SCR` — the backdrop of 38 of the 41 scenes — are only 640x350, not
+640x480, and they are the island's *local* view with the island baked into
+them.  The reference pastes them at the screen origin and lets the rest of the
+screen keep whatever was there before, which means:
+
+* the bottom 130 rows are left black (or holding a stale frame) instead of sea;
+* whenever the story places the island away from its default position — the
+  random placement in `story_calculate_island_from_scene()` — the scene's
+  sprites are drawn at that offset while the island baked into the screen is
+  not, so Johnny walks and sits on open water.
+
+This port draws those two screens at the scene's offset over the sea instead,
+so the island baked into them lands exactly where the sprites go, and no band
+is left uncovered.  Full-size screens (the ocean, night, beach and intro
+screens) and the black cut-outs (`JOFFICE.SCR`, `THEEND.SCR`) still replace the
+backdrop exactly as the reference does.
+
+`jc_reborn raw` — or `JC_RAW=1` — restores the reference behaviour verbatim;
+`tools/compare.sh` uses it, so the frame-by-frame comparison below still holds
+bit for bit.
+
 ### How it was verified
 
 Against a build of the original C engine, using two harnesses on the reference

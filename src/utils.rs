@@ -228,10 +228,18 @@ impl FrameHasher {
             Err(_) => return self.frame_no < 40,
         };
 
-        let mut parts = range.split('-');
+        // `FROM-TO` or `FROM-TO/STRIDE`, e.g. `120-300/10`.
+        let (span, stride) = match range.split_once('/') {
+            Some((span, stride)) => (span, stride.parse().unwrap_or(1)),
+            None => (range.as_str(), 1),
+        };
+
+        let mut parts = span.split('-');
         let from: u32 = parts.next().and_then(|v| v.parse().ok()).unwrap_or(0);
         let to: u32 = parts.next().and_then(|v| v.parse().ok()).unwrap_or(40);
-        self.frame_no >= from && self.frame_no <= to
+        let stride = stride.max(1);
+
+        self.frame_no >= from && self.frame_no <= to && (self.frame_no - from) % stride == 0
     }
 
     pub fn hash(&mut self, pixels: impl Iterator<Item = u32>) {

@@ -46,6 +46,8 @@ struct Options {
     windowed: bool,
     sound_disabled: bool,
     debug: bool,
+    /// `raw` / `JC_RAW=1`: keep the reference engine's glitches.
+    raw: bool,
     island: bool,
     hotkeys: bool,
     data_dir: Option<String>,
@@ -59,6 +61,7 @@ impl Default for Options {
             windowed: false,
             sound_disabled: false,
             debug: false,
+            raw: false,
             island: false,
             hotkeys: false,
             data_dir: None,
@@ -144,6 +147,7 @@ fn parse_args(args: impl Iterator<Item = String>) -> Options {
             "nosound" => options.sound_disabled = true,
             "island" => options.island = true,
             "debug" => options.debug = true,
+            "raw" => options.raw = true,
             "hotkeys" => options.hotkeys = true,
             "-d" | "--data-dir" => pending_data_dir = true,
             _ => eprintln!("Unknown argument: {arg}"),
@@ -182,8 +186,36 @@ fn resolve_data_dir(explicit: Option<&str>) -> PathBuf {
     PathBuf::from(".")
 }
 
+/// `JC_ISLAND_POS=x,y` pins the island for testing: it makes a single scene run
+/// as if the story had picked a scene with that placement (the scene's sprites
+/// and the island template are drawn at that offset).
+fn apply_island_pos(runtime: &mut AdsRuntime) -> bool {
+    let pos = match std::env::var("JC_ISLAND_POS") {
+        Ok(pos) => pos,
+        Err(_) => return false,
+    };
+    let (x, y) = match pos.split_once(',') {
+        Some((x, y)) => (x.trim().parse::<i32>(), y.trim().parse::<i32>()),
+        None => return false,
+    };
+    match (x, y) {
+        (Ok(x), Ok(y)) => {
+            runtime.island.x_pos = x;
+            runtime.island.y_pos = y;
+            runtime.ttm_dx = x;
+            runtime.ttm_dy = y;
+            true
+        }
+        _ => false,
+    }
+}
+
 fn main() {
-    let options = parse_args(std::env::args().skip(1));
+    let mut options = parse_args(std::env::args().skip(1));
+
+    if std::env::var("JC_RAW").map(|v| v == "1").unwrap_or(false) {
+        options.raw = true;
+    }
 
     if options.debug {
         utils::set_debug_mode(true);
@@ -209,7 +241,11 @@ fn main() {
         }
 
         Mode::PlayAll => {
-            let mut gfx = Gfx::init(options.windowed, resources.palette());
+            let mut gfx = {
+                let mut gfx = Gfx::init(options.windowed, resources.palette());
+                gfx.raw_fidelity = options.raw;
+                gfx
+            };
             gfx.events.hotkeys = options.hotkeys;
             let mut sound = Sound::new(options.sound_disabled);
             sound.init(gfx.sdl(), &data_dir);
@@ -219,7 +255,11 @@ fn main() {
         }
 
         Mode::Bench => {
-            let mut gfx = Gfx::init(options.windowed, resources.palette());
+            let mut gfx = {
+                let mut gfx = Gfx::init(options.windowed, resources.palette());
+                gfx.raw_fidelity = options.raw;
+                gfx
+            };
             gfx.events.hotkeys = options.hotkeys;
             ads::ads_play_bench(&mut gfx, &resources);
         }
@@ -230,11 +270,16 @@ fn main() {
                 None => usage(),
             };
 
-            let mut gfx = Gfx::init(options.windowed, resources.palette());
+            let mut gfx = {
+                let mut gfx = Gfx::init(options.windowed, resources.palette());
+                gfx.raw_fidelity = options.raw;
+                gfx
+            };
             gfx.events.hotkeys = options.hotkeys;
             let mut sound = Sound::new(options.sound_disabled);
             sound.init(gfx.sdl(), &data_dir);
             let mut runtime = AdsRuntime::new();
+            apply_island_pos(&mut runtime);
 
             ads::ads_play_single_ttm(&mut gfx, &mut runtime, &resources, &mut sound, &name);
         }
@@ -250,13 +295,18 @@ fn main() {
                 Err(_) => fatal_error!("'{}' is not a valid ADS tag number", options.args[1]),
             };
 
-            let mut gfx = Gfx::init(options.windowed, resources.palette());
+            let mut gfx = {
+                let mut gfx = Gfx::init(options.windowed, resources.palette());
+                gfx.raw_fidelity = options.raw;
+                gfx
+            };
             gfx.events.hotkeys = options.hotkeys;
             let mut sound = Sound::new(options.sound_disabled);
             sound.init(gfx.sdl(), &data_dir);
             let mut runtime = AdsRuntime::new();
 
             if options.island {
+                apply_island_pos(&mut runtime);
                 ads::ads_init_island(&mut gfx, &mut runtime, &resources);
             } else {
                 ads::ads_no_island(&mut gfx);
