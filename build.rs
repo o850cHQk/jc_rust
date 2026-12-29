@@ -12,7 +12,28 @@ use std::path::Path;
 /// Samples the engine can play (`NUM_OF_SOUNDS` in `src/sound.rs`).
 const NUM_OF_SOUNDS: usize = 25;
 
+/// Windows builds link SDL2 statically, and a static SDL2 needs the Win32
+/// libraries it uses named explicitly — a DLL build records them itself, which
+/// is why `sdl2-sys` leaves this to the application.
+fn link_windows_system_libs() {
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
+        return;
+    }
+
+    for lib in [
+        "user32", "gdi32", "winmm", "imm32", "ole32", "oleaut32", "uuid", "advapi32", "shell32",
+        "setupapi", "version", "shlwapi", "ws2_32", "bcrypt", "dinput8", "dxguid", "userenv",
+    ] {
+        // Appended after the static archives: `rustc-link-lib` would put
+        // them before them, where nothing yet needs the symbols and the
+        // linker drops them again.
+        println!("cargo:rustc-link-arg=-l{lib}");
+    }
+}
+
 fn main() {
+    link_windows_system_libs();
+
     if env::var_os("CARGO_FEATURE_EMBED").is_none() {
         return;
     }

@@ -87,6 +87,29 @@ comparing against the reference engine.  Building with `--features embed`
 requires the data files to be in `resources/` at build time; without the
 feature they are only needed at run time.
 
+### Windows
+
+The port cross-compiles from Linux with the mingw-w64 toolchain, and builds
+natively on Windows with mingw as well:
+
+```sh
+sudo pacman -S mingw-w64-gcc ninja           # the mingw cross toolchain
+rustup target add x86_64-pc-windows-gnu
+cargo build --release --target x86_64-pc-windows-gnu --features embed
+```
+
+That gives `target/x86_64-pc-windows-gnu/release/jc_reborn.exe`, about 5.6 MB:
+SDL2 is compiled from its own sources and linked statically, and `--features
+embed` puts the game data inside, so one `.exe` runs on any 64-bit Windows 10 or
+later with nothing beside it.  Only the Win32 system libraries are imported —
+no `SDL2.dll`, no runtime to install.
+
+Two notes: it is a console program, so double-clicking it opens a console window
+(run it from a terminal, or add `-C link-arg=-mwindows` and lose the messages);
+and the bundled SDL2 sources are older C, so `.cargo/config.toml` sets
+`-std=gnu11` and a CMake policy floor for them.  32-bit Windows and the MSVC
+toolchain are untested.
+
 ## How faithful is it?
 
 The port follows the C source module by module, including its quirks: the

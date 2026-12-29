@@ -14,10 +14,17 @@ pub struct Config {
 }
 
 fn full_path() -> PathBuf {
-    match std::env::var("HOME") {
-        Ok(home) if !home.is_empty() => PathBuf::from(home).join(CFG_FILENAME),
-        _ => PathBuf::from(CFG_FILENAME),
+    // `HOME` on Unix, `USERPROFILE` on Windows; without either the file sits in
+    // the working directory.
+    for var in ["HOME", "USERPROFILE"] {
+        if let Ok(home) = std::env::var(var) {
+            if !home.is_empty() {
+                return PathBuf::from(home).join(CFG_FILENAME);
+            }
+        }
     }
+
+    PathBuf::from(CFG_FILENAME)
 }
 
 pub fn file_write(config: &Config) {

@@ -1,0 +1,17 @@
+# Cross-compiling to Windows from Linux needs the mingw-w64 toolchain
+# (pacman -S mingw-w64-gcc) and the Rust target:
+#
+#   rustup target add x86_64-pc-windows-gnu
+#   cargo build --release --target x86_64-pc-windows-gnu --features embed
+[target.x86_64-pc-windows-gnu]
+linker = "x86_64-w64-mingw32-gcc"
+ar = "x86_64-w64-mingw32-ar"
+
+# SDL2 ships its own C sources for the `bundled` feature.  They predate C23
+# (an enum constant named `false`), and their CMake minimum version predates
+# the policies CMake 4 refuses, so both are dialled back here.  Only C build
+# crates see these; nothing else in the project compiles C.
+[env]
+CFLAGS = "-std=gnu11"
+CXXFLAGS = "-std=gnu++11"
+CMAKE_POLICY_VERSION_MINIMUM = "3.5"
