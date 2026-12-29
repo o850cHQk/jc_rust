@@ -12,6 +12,12 @@ categories = ["games"]
 name = "jc_reborn"
 path = "src/main.rs"
 
+[features]
+# Compiles the game data in resources/ into the binary, so it runs from
+# anywhere with nothing beside it.  That binary contains Sierra's data, so it
+# is for personal use only.  resource files must be present at build time.
+embed = []
+
 [dependencies]
 chrono = "0.4"
 sdl2 = "0.37"

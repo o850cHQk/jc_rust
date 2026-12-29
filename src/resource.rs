@@ -389,13 +389,38 @@ impl Resources {
             fatal_error!("Resources map file not found: {}", map_path.display())
         });
 
-        let mut map_file = parse_map_file(&map_data);
+        let map_file = parse_map_file(&map_data);
 
         let res_path = dir.join(&map_file.res_file_name);
         let res_data = std::fs::read(&res_path).unwrap_or_else(|_| {
             fatal_error!("Main resources file not found: {}", res_path.display())
         });
 
+        Resources::parse(map_file, &res_data)
+    }
+
+    /// The data set compiled into the binary by the `embed` feature.
+    #[cfg(feature = "embed")]
+    pub fn load_embedded() -> Resources {
+        Resources::parse(
+            parse_map_file(crate::embedded::RESOURCE_MAP),
+            crate::embedded::RESOURCE_BLOB,
+        )
+    }
+
+    /// `load`, unless the caller asked for the compiled-in data and the build
+    /// actually has some.
+    pub fn load_embedded_or_not(dir: &FsPath, prefer_embedded: bool) -> Resources {
+        #[cfg(feature = "embed")]
+        if prefer_embedded {
+            return Resources::load_embedded();
+        }
+
+        let _ = prefer_embedded;
+        Resources::load(dir)
+    }
+
+    fn parse(mut map_file: MapFile, res_data: &[u8]) -> Resources {
         crate::utils::debug_msg!(
             "Map: {} resource file, {} entries, unknowns {:?}",
             map_file.res_file_name,

@@ -14,7 +14,7 @@ use sdl2::{AudioSubsystem, Sdl};
 
 use crate::utils::debug_msg;
 
-const NUM_OF_SOUNDS: usize = 25;
+pub const NUM_OF_SOUNDS: usize = 25;
 
 /// Shared playback cursor: the current sample and how much of it is left.
 struct Playback {
@@ -88,6 +88,21 @@ impl Sound {
         };
 
         for index in 0..NUM_OF_SOUNDS {
+            // Compiled-in samples first when the feature is on; the files in
+            // `data_dir` cover anything that was not embedded.
+            #[cfg(feature = "embed")]
+            {
+                if let Some(bytes) = crate::embedded::sounds()[index] {
+                    if let Ok(mut ops) = sdl2::rwops::RWops::from_bytes(bytes) {
+                        if let Ok(wav) = AudioSpecWAV::load_wav_rw(&mut ops) {
+                            self.samples[index] = Some(wav.buffer().to_vec());
+                            self.spec = (wav.freq, wav.channels);
+                            continue;
+                        }
+                    }
+                }
+            }
+
             let filename = data_dir.join(format!("sound{index}.wav"));
 
             match AudioSpecWAV::load_wav(&filename) {

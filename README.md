@@ -71,6 +71,22 @@ Hot keys, when enabled: `Esc` quits, `Alt+Return` toggles full screen,
 forward. Without `hotkeys`, any key press ends the screen saver — that is the
 behaviour of the original.
 
+If you want a single file with nothing beside it, build with the `embed`
+feature.  It compiles `resources/` into the binary, so the result runs from any
+directory on any machine:
+
+```sh
+cargo build --release --features embed
+cp target/release/jc_reborn ~/bin/jc_selfcontained
+```
+
+The result is about 2 MB instead of 630 KB, and it contains Sierra's data, so
+keep it to yourself rather than passing it around.  An explicit `--data-dir` or
+`JC_DATA_DIR` still wins over the compiled-in copy, which is handy when
+comparing against the reference engine.  Building with `--features embed`
+requires the data files to be in `resources/` at build time; without the
+feature they are only needed at run time.
+
 ## How faithful is it?
 
 The port follows the C source module by module, including its quirks: the

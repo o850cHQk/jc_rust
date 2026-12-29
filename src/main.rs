@@ -11,6 +11,8 @@ mod calcpath;
 mod config;
 mod data;
 mod dump;
+#[cfg(feature = "embed")]
+mod embedded;
 mod events;
 mod graphics;
 mod island;
@@ -105,6 +107,12 @@ fn version() {
     println!("  Johnny Castaway Reborn -- a Rust engine for the classic");
     println!("  Johnny Castaway screensaver by Dynamo/Dynamix & Sierra (1992).");
     println!("  Based on 'Johnny Reborn' by Jeremie Guillaume (GPL-3.0).");
+    let data = if cfg!(feature = "embed") {
+        "game data compiled into this binary"
+    } else {
+        "game data read from the data directory"
+    };
+    println!("  Rust port, {data}.");
     println!();
 }
 
@@ -167,6 +175,17 @@ fn parse_args(args: impl Iterator<Item = String>) -> Options {
 
 /// Locates the game data: `--data-dir`, then `JC_DATA_DIR`, then
 /// `./resources`, then the current directory.
+/// True when the game data should come from the binary itself: built with the
+/// `embed` feature, and the user asked for no particular directory.
+fn prefer_embedded(explicit: Option<&str>) -> bool {
+    if !cfg!(feature = "embed") || explicit.is_some() {
+        return false;
+    }
+    !std::env::var("JC_DATA_DIR")
+        .map(|dir| !dir.is_empty())
+        .unwrap_or(false)
+}
+
 fn resolve_data_dir(explicit: Option<&str>) -> PathBuf {
     if let Some(dir) = explicit {
         return PathBuf::from(dir);
@@ -221,18 +240,28 @@ fn main() {
         utils::set_debug_mode(true);
     }
 
+    // An explicit directory always wins; otherwise a binary built with the
+    // `embed` feature carries the data it needs.
+    let embedded = prefer_embedded(options.data_dir.as_deref());
     let data_dir = resolve_data_dir(options.data_dir.as_deref());
 
-    if !data_dir.join("RESOURCE.MAP").is_file() {
+    if !embedded && !data_dir.join("RESOURCE.MAP").is_file() {
         fatal_error!(
             "Resources map file not found: {} (use --data-dir or JC_DATA_DIR)",
             data_dir.display()
         );
     }
 
-    debug_msg!("Data files: {}", data_dir.display());
+    debug_msg!(
+        "Data files: {}",
+        if embedded {
+            "compiled in".to_owned()
+        } else {
+            data_dir.display().to_string()
+        }
+    );
 
-    let resources = Resources::load(&data_dir);
+    let resources = Resources::load_embedded_or_not(&data_dir, embedded);
 
     match options.mode {
         Mode::Dump => {
